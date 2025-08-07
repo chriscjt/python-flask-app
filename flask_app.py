@@ -3,10 +3,20 @@
 
 from flask import Flask, render_template, request, redirect, url_for
 from flask_login import login_user, LoginManager, UserMixin
-
+from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
 app.config["DEBUG"] = True
+SQLALCHEMY_DATABASE_URI = "mysql+mysqlconnector://{username}:{password}@{hostname}/{databasename}".format(
+    username="chriscjt",
+    password="MySQLPassword",
+    hostname="chriscjt.mysql.pythonanywhere-services.com",
+    databasename="chriscjt$comments",
+)
+app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
+app.config["SQLALCHEMY_POOL_RECYCLE"] = 299
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+db = SQLAlchemy(app)
 comments = []
 
 @app.route("/", methods=["GET", "POST"])
