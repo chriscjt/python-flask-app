@@ -2,7 +2,6 @@
 # A very simple Flask Hello World app for you to get started with...
 
 from flask import Flask, render_template, request, redirect, url_for
-from flask_login import login_user, LoginManager, UserMixin
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
@@ -19,6 +18,7 @@ app.config["SQLALCHEMY_POOL_RECYCLE"] = 299
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+app.secret_key = "something only you know"
 
 class Comment(db.Model):
 
@@ -45,4 +45,3 @@ def login():
         return render_template("login_page.html", error=True)
 
     return redirect(url_for('index'))
-
