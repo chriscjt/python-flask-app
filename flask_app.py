@@ -57,11 +57,12 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.String(4096))
+    posted = db.Column(db.DateTime, default=datetime.now)
 
 @app.route("/", methods=["GET", "POST"])            # ROUTING TO "/", ACCEPTS GET TO VIEW DATA, POST TO SEND DATA
 def index():
     if request.method == "GET":                                                                             # IF 'GET', RENDER TEMPLATE
-        return render_template("main_page.html", comments=Comment.query.all(), timestamp=datetime.now())    # CALLS "comment" VAR ABOVE (LN 40)
+        return render_template("main_page.html", comments=Comment.query.all())
     if not current_user.is_authenticated:
         return redirect(url_for('index'))
     comment = Comment(content=request.form["contents"])                                                     # IF 'POST'
