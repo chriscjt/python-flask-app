@@ -5,6 +5,8 @@ from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import login_user, LoginManager, UserMixin, logout_user, login_required, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
+from datetime import datetime
+
 
 app = Flask(__name__)           # CREATES FLASK APPLICATION
 app.config["DEBUG"] = True          # TURNS ON DEBUGGER
@@ -56,11 +58,11 @@ class Comment(db.Model):
 
 @app.route("/", methods=["GET", "POST"])            # ROUTING TO "/", ACCEPTS GET TO VIEW DATA, POST TO SEND DATA
 def index():
-    if request.method == "GET":                                                         # IF 'GET', RENDER TEMPLATE
-        return render_template("main_page.html", comments=Comment.query.all())          # CALLS "comment" VAR ABOVE (LN 40)
+    if request.method == "GET":                                                                             # IF 'GET', RENDER TEMPLATE
+        return render_template("main_page.html", comments=Comment.query.all(), timestamp=datetime.now())    # CALLS "comment" VAR ABOVE (LN 40)
     if not current_user.is_authenticated:
         return redirect(url_for('index'))
-    comment = Comment(content=request.form["contents"])                                 # IF 'POST'
+    comment = Comment(content=request.form["contents"])                                                     # IF 'POST'
     db.session.add(comment)
     db.session.commit()
     return redirect(url_for('index'))
