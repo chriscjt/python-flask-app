@@ -1,37 +1,63 @@
+pipeline {
+  agent { label 'jenkinsagent' }
 
-pipeline{
+  options {
+    timestamps()
+    durabilityHint('PERFORMANCE_OPTIMIZED')
+  }
 
-  agent {label 'jenkinsagent'} 
-    
-  stages { 
+  environment {
+    DOCKER_BUILDKIT = '1'
+  }
+
+  stages {
     stage('Build & Tag Dockerfile') {
-		  steps {
-                //sh "docker build --rm -t faizalyusuf/flask-app:${env.BUILD_NUMBER} ."
-                sh "docker run hello-world"
-            }
-		}
-  /*  stage('Push to Dockerhub'){
-        steps {
-            withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
-                sh "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin"
-                sh "docker push faizalyusuf/flask-app:${env.BUILD_NUMBER}"
-                sh "docker tag faizalyusuf/flask-app:${env.BUILD_NUMBER} faizalyusuf/flask-app:latest"
-                sh "docker push faizalyusuf/flask-app:latest"
-            }
-        }
+      steps {
+        // Sanity check: ensure Docker is reachable and can run containers
+        sh '''
+          set -euxo pipefail
+          docker version
+          docker run --rm hello-world
+        '''
+        // To actually build/tag your image, uncomment and adjust:
+        // sh "docker build --rm -t faizalyusuf/flask-app:${env.BUILD_NUMBER} ."
+      }
     }
-    stage('Deploy to AKS'){
-        steps {
-            withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
-                sh 'mkdir -p $HOME/.kube'
-                sh 'cp $KUBECONFIG_FILE $HOME/.kube/config'
-                sh 'kubectl set image deployment flask-app-deployment flask-app=faizalyusuf/flask-app:${BUILD_NUMBER} --record'
-                sh 'kubectl rollout status deployment flask-app-deployment'
-            }
+
+    /*
+    stage('Push to Dockerhub') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                          usernameVariable: 'DOCKER_USERNAME',
+                                          passwordVariable: 'DOCKER_PASSWORD')]) {
+          sh '''
+            set -euxo pipefail
+            echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+            docker push faizalyusuf/flask-app:${BUILD_NUMBER}
+            docker tag faizalyusuf/flask-app:${BUILD_NUMBER} faizalyusuf/flask-app:latest
+            docker push faizalyusuf/flask-app:latest
+          '''
         }
-      }*/   
-  }end stages  
-  
+      }
+    }
+
+    stage('Deploy to AKS') {
+      steps {
+        withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
+          sh '''
+            set -euxo pipefail
+            mkdir -p "$HOME/.kube"
+            cp "$KUBECONFIG_FILE" "$HOME/.kube/config"
+            kubectl set image deployment/flask-app-deployment \
+              flask-app=faizalyusuf/flask-app:${BUILD_NUMBER} --record
+            kubectl rollout status deployment/flask-app-deployment
+          '''
+        }
+      }
+    }
+    */
+  } // end stages
+
   post {
     success {
       script {
@@ -64,5 +90,5 @@ pipeline{
     always {
       cleanWs()
     }
-  }   
-}//end pipeline
+  }
+}
