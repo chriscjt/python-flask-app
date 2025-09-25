@@ -1,4 +1,3 @@
-///Groovy
 
 pipeline{
 
@@ -9,8 +8,29 @@ pipeline{
 		  steps {
                 //sh "docker build --rm -t faizalyusuf/flask-app:${env.BUILD_NUMBER} ."
                 sh "docker run hello-world"
-            }   
-  }//end stages  
+            }
+		}
+  /*  stage('Push to Dockerhub'){
+        steps {
+            withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
+                sh "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin"
+                sh "docker push faizalyusuf/flask-app:${env.BUILD_NUMBER}"
+                sh "docker tag faizalyusuf/flask-app:${env.BUILD_NUMBER} faizalyusuf/flask-app:latest"
+                sh "docker push faizalyusuf/flask-app:latest"
+            }
+        }
+    }
+    stage('Deploy to AKS'){
+        steps {
+            withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
+                sh 'mkdir -p $HOME/.kube'
+                sh 'cp $KUBECONFIG_FILE $HOME/.kube/config'
+                sh 'kubectl set image deployment flask-app-deployment flask-app=faizalyusuf/flask-app:${BUILD_NUMBER} --record'
+                sh 'kubectl rollout status deployment flask-app-deployment'
+            }
+        }
+      }*/   
+  }/end stages  
   
   post {
     success {
@@ -46,4 +66,3 @@ pipeline{
     }
   }   
 }//end pipeline
-}
